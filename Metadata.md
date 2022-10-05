@@ -119,7 +119,7 @@ For type that can not be expressed as a constant literal (like 1.0f) you need to
 ```c#
 [VxDefaultValue(typeof(Color4b), "#ff0000", "FgdColor")] // red
 [VxDefaultValue(typeof(Color4b), "0, 255, 0", "BgdColor")] // green
-[VxDefaultValue(typeof(Color4b), "Black", "BorderColor")] // green
+[VxDefaultValue(typeof(Color4b), "Black", "BorderColor")] // black
 ```
 
 ## Members Favored
