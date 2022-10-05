@@ -115,6 +115,13 @@ Assign one or more `VxHelpUrlAttribute` to a vx-node class to specify help conte
 
 ***It is mandatory that the specified literal default value is of the same type as the members. For example float properties must specify their default value with the f-modifier in C#: `1.0f`. A special attribute constructor with parameters `type` and `value` can be used to call the available TypeConverters for the given `type` to convert the `value` into the actual type of the property.***
 
+For type that can not be expressed as a constant literal (like 1.0f) you need to use the type-converter constructor of `VxDefaultValueAttribute` by specifying a constant literal (e.g. a string) that can be converted to the target type. For a `Color4b` use this:
+```c#
+[VxDefaultValue(typeof(Color4b), "#ff0000", "FgdColor")] // red
+[VxDefaultValue(typeof(Color4b), "0, 255, 0", "BgdColor")] // green
+[VxDefaultValue(typeof(Color4b), "Black", "BorderColor")] // green
+```
+
 ## Members Favored
 `VxFavoredAttribute` defines if the properties are 'favored'. If the Property Editor is configured to display only 'favored' properties when the node is selected in Hierarchy Editor (see option of Property Editor), see Property Editor gets less populated and improved readability.
 * **Members** the name(s) of the member(s) this attribute belongs to
