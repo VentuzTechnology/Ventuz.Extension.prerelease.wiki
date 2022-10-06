@@ -229,7 +229,7 @@ System.Enum
 
 // math
 Ventuz.Vx.Matrix44, Ventuz.Vx.Matrix44A
-Ventuz.Vx.Color
+Ventuz.Vx.Color4b
 
 // immutable objects
 string, 
