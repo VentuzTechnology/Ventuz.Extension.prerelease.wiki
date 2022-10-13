@@ -24,9 +24,9 @@ Vx code is currently loaded once when the Ventuz process is started. Changes to 
 
 ## Deployment
 
-This assembly can load other assemblies or DLL's or perform p/invoke calls. The Vx assembly will be executed in the same process as Ventuz and thus have full system access! Thus, the execution of Vx code represents a certain security vulnerability! However, the current version of Vx does not take this into account. So a user who wants to use third party Vx code must trust the source of the code. These security holes will be closed in the next versions of Ventuz. See also [Roadmap](#roadmap).
+This assembly can load other assemblies or DLL's or perform *p/invoke* calls. The Vx assembly will be executed in the same process as Ventuz and thus have full system access! Thus, the execution of Vx code represents a certain security vulnerability! However, the current version of Vx does not take this into account. So a user who wants to use third party Vx code must trust the source of the code. These security holes will be closed in the next versions of Ventuz. See also [Roadmap](#roadmap).
 
-Vx Assemblies will later use NuGet technology to install, manage, update and uninstall installed extensions. Version and dependency management will also be handled by NuGet. See [Roadmap](#roadmap)
+Vx Assemblies will later use *NuGet* technology to install, manage, update and uninstall installed extensions. Version and dependency management will also be handled by NuGet. See [Roadmap](#roadmap)
 
 In the current version, a Vx code must be present in a specific location to be detected by Ventuz. Currently this is the path:
 
@@ -39,7 +39,7 @@ This path can be changed, however, by editing the file in the Ventuz installatio
 ```
 VentuzEnvironment.ini
 ```
-and the entry
+and there the entry
 ```
 # Folder to search for Ventuz Extensions (VX)
 ;VX_MANUAL_CODE_LOCATION=%HOMEDRIVE%%HOMEPATH%\Documents\%VENTUZVER%\Vx
@@ -84,7 +84,7 @@ You will see an output on the screen that contains some analysis information, wa
 
 ## API: Custom Nodes
 
-Vx allows you to develop your own nodes. The type of node defines its functionality and possibilities. However, these nodes have some things in common. More about this later. The following node types are currently available:
+Vx allows you to develop your own nodes. The type of node defines its functionality and possibilities. However, these nodes have some things in common. More about this later. These following node types are currently available:
 
 | VxType         | base class        |
 | -------------- | ----------------- |
@@ -92,7 +92,7 @@ Vx allows you to develop your own nodes. The type of node defines its functional
 | Hierarchy Node | `VxHierarchyNode` |
 | Layers         | `VxLayerNode`     |
 
-To define your own node, you just have to declare a `public class` that derives from the corresponding `base class`. This class must not be abstract! 
+To define your own node, you just have to declare a `public class` that derives from the corresponding `base class`. This class **must not be abstract!** 
 
 Here an Example to declare a simple `Content Node`. This implementation defines a Content Node that does nothing, but it will appear in the Ventuz Toolbox with its class name `MyEmptyNode` under the `Vx` tab/category, because it doesn't define any [Metadata](#metadata-for-nodes) yet.
 
@@ -104,7 +104,7 @@ public class MyEmptyNode : VxContentNode
 
 ### Logging
 
-All base classes provide logging methods to send messages to the Ventuz log. For exception you can set the paramter. It may help to identify the actual problem (like *File Not Found*). The option parameter *popupInDesigner* shows an error popup window in *Ventuz Designer*. If you expect many errors (like every frame) keep this parameter set to *false*. Otherwise the user may have no chance to fix the error, because the GUI is popping up error windows.
+All base classes provide logging methods to send messages to the Ventuz Log. For exception you can set the according parameter. It may help to identify the actual problem (like *File Not Found*). The option parameter *popupInDesigner* shows an error popup window in *Ventuz Designer*. If you expect many errors (like every frame) keep this parameter set to *false*. Otherwise the user may have no chance to fix the error, because the GUI is popping up error windows continuously.
 ```c#
 void LogDebug(string message);
 void LogInfo(string message, bool popupInDesigner = false);
@@ -119,7 +119,7 @@ Vx Nodes can implement
 * a parameterless public constructor which is called whenever this node is created
 * `IDisposable` is called when the node is deleted or the scene containing the instance gets deleted.
 
-It is not recommened to use a constructor and implement `IDisposable`, because this let us assume that you want to do anything with external resources, threads or other *unmanaged* elements. Instead consider the use of [Custom Resources](#custom-resources)!
+It is not recommended to use a constructor and implement `IDisposable`, because this let us assume that you want to do anything with external resources, threads or other *unmanaged* elements. Instead consider the use of [Custom Resources](#custom-resources)!
 
 ### Persistence
 
@@ -157,7 +157,7 @@ Here information about the input properties are processed and results are sent t
 In the rendering phase, elements are sent to the renderer, but not rendered directly. This may happen several times depending on the view, stereoscopy and other things. In this phase, no further write accesses to the elements of the validation can take place.
 
 **[Design Phase](#design-phase)**\
-The Design phase is "before" Validation and Rendering. Structural changes to the scene or UI elements can be performed here. Actions in the Designer are disruptive and can affect the performance of Validation and Rendering in such a way that a constant and optimal frame rate is no longer guaranteed. The Ventuz Designer GUI works exclusively in the Design phase.
+The Design phase is set "before" Validation and Rendering. Structural changes to the scene or UI elements can be performed here. Actions in the Designer are disruptive and can affect the performance of Validation and Rendering in such a way that a constant and optimal frame rate is no longer guaranteed. The Ventuz Designer GUI works exclusively in the Design phase.
 
 ### Validation Phase
 
@@ -167,7 +167,7 @@ Nodes can receive data from other nodes in the validation phase, distribute it a
 
 A node is only validated - called in the validation phase - if one or more of its input properties have changed. More precisely, the sending node determines whether a value has changed by informing its dependent nodes. The actual value does not necessarily have to have changed.
 
-Here is an example of a very simple validation. A validation function is defined here that declares two input properties (`A` and `B`) of type `float` and the output property `Sum` again of type `float`.
+Here is an example of a very simple validation. A validation function is defined here that declares two input properties `A` and `B` of type `float` and the output property `Sum` again of type `float`.
 Validation functions must start with the prefix `Validate...`. If this validation returns a value, then this value must be appended directly to the prefix with its name (here `Sum`).
 
 ```c#
@@ -193,7 +193,7 @@ public class MySimpleSumFact : VxContentNode
 
 Please note that the name `Sum` and the type of it `float` must match at all places where they are used to be considered as the same.
 
-The Vx system analyzes all validation functions found, their input and output properties and creates a dependency tree of them. In this way, Ventuz knows exactly under which changes in the properties the functions must be called: If only `Factor` changes and `Sum` has already been calculated, `ValidateSum` will not be called anymore.
+The Vx system analyzes all validation functions found, their input and output properties and creates a dependency tree of them. In this way, Ventuz knows exactly under which changes in the properties the functions must be called: If only `Factor` changes and `Sum` has already been calculated, `ValidateSum` will not be called anymore. The mentioned dependency implies that in the example above the `ValidateSum` is called *before* `ValidateResult` when `Factor` and `A` or `B` change in the same frame.
 
 This node will now have the following properties:
 * Input: `A`, `B` und `Factor`
@@ -216,6 +216,8 @@ By convention, names with an underscore prefix are treated as *Intermediate* and
 * you do not have to define any data fields in your class. Ventuz takes care of storing the actual values.
 * if there are no fields defined to store these values, you have to define them in the parameter scope of the Validation function. This prevents you from accessing them wrongly, because the compiler will help you here.
 *Intermediate properties* can be of any type - as well custom types, while visible properties must be handled by Ventuz, bindings and properties are therefore restricted to the following types:
+
+Sometimes it might be necessary to force a node validation from code (e.g. when a node method is triggered - see [Methods and Events](#methods-and-events)). This can be achieved by calling `Invalidate()` or one of its overrides.  
 
 **Supported Ventuz Property Types**
 
@@ -250,7 +252,7 @@ Ventuz.Extension.ICustomResource
 ```
 #### Multiple Outputs
 
-What is if my Validation function produces more than just a single value? There are several option to output multiple values:
+What if my Validation function produces more than just a single value? There are several options to output multiple values:
 1. Use *named tuples* as return value (the name of the `Validation...` function is not used anymore but must specify any dummy name to follow the convention)
 2. Use *out* parameters. In this case the Validation Function can return void, but the name of the `Validation...` must specify any dummy name to follow the convention
 3. A mix of 1 and 2
@@ -263,7 +265,7 @@ public (float X, float Y) Validate1(float X1, float Y1, float X2, float Y2)
 ```
 ```c#
 // use out parameters
-public () Validate1(float X1, float Y1, float X2, float Y2, out float X, out float Y)
+public void Validate1(float X1, float Y1, float X2, float Y2, out float X, out float Y)
 {
     X = X1 + X2;
     Y = Y1 + Y2;
@@ -284,7 +286,7 @@ Please note that Input Properties cannot be declared as Tuples!
 
 If a node needs to be validated every frame, regardless if an Input Property has changed or not or it even does not come with any inputs at all, the function is called a *Generate Function* and follows the naming rule `Generate...`. 
 
-This Node example generates a random number every frame even if its Input Property `Range` doesn't change:
+This Node example generates a random number every frame even if its Input Property `Range` does not change:
 
 ```c#
 public class MyRandomGenerator : VxContentNode
@@ -317,7 +319,7 @@ public void MethodNudge()
 
 ```
 
-If you want to emit events, simply declare a field in your node of type `Ventuz.Extension.Event`. This field is completely managed by Ventuz and is never *null*. Only use this field to emit the event. The delegate `Event` has two optional parameters:
+If you want to emit events, simply declare a field in your node of type `Ventuz.Extension.Event`. This field is completely managed by Ventuz and is never *null*. Use this field only to emit the event. The delegate `Event` has two optional parameters:
 * **int arg**: optional int32 argument to be attached to the event (default 0)
 * **int delay**: number of frames this event is delayed before received by any other node (default 0)
 
@@ -357,8 +359,8 @@ bool SetOutput(int index, bool? blocked = null, float? alpha = null, in Matrix44
 
 #### Layer Validation
 
-Like the VxHierarchyNode can, custom Vx Layers modify their sub content. Layers do not have outputs like Hierarchy Node have, but child layers.
-The Layer API provides a method to modify settings how the children are processed and rendered:
+Like the VxHierarchyNode can, custom Vx Layers modify their sub content. Layers do not have outputs like Hierarchy Node have, but have child layers.
+The Layer API provides a method to modify how the children are processed and rendered:
 * Visibility (Blocked)
 * Opacity (Transparency, inverse alpha)
 * Order (order in which the child layers are rendered)
@@ -369,7 +371,7 @@ bool SetChildOptions(int index, bool? blocked = null, float? opacity = null, int
 
 #### Resources
 
-Resources can also be created during the validation phase. This process is somewhat more complex, as Ventuz has an internal *Resource Management* that prevents duplicate generation and optimally manages memory usage. To fulfill this purpose, each resource must be able to identify itself uniquely. This is done via its so-called *ParameterSet* and its *ResourceGenerator*. In Vx these two factors are combined to keep it as simple as possible.
+Resources can also be created during the validation phase. This process is somewhat more complex, as Ventuz has an internal *Resource Management* that prevents duplicate generation of the same resource and optimally manages memory usage. To fulfill this purpose, each resource must be able to identify itself uniquely. This is done via its so-called *ParameterSet* and its *ResourceGenerator*. In Vx these two factors are combined to keep it as simple as possible.
 
 Each node has access to resource generation functions. In the current version of Vx the following resources are available:
 * **Mesh**
@@ -380,13 +382,13 @@ Each node has access to resource generation functions. In the current version of
 
 ##### Meshes
 
-The following example validates a `Size` parameter into a simple rectangle geometry. It uses the function `CreateMesh` to validate the Output Property `Geo`. The name of the Output property is specified at the call to `CreateMesh` to let Ventuz know with property storage to use. Since this example has only a single `IMesh` output defined, this name could be *null* - Ventuz would use the first and only IMesh property found. It is recommended to always specify the name to the `Create...` functions.
+The following example validates a `Size` parameter and generates a simple rectangle geometry. It uses the function `CreateMesh` to validate the Output Property `Geo`. The name of the Output property is specified at the call to `CreateMesh` to let Ventuz know with property storage to use. Since this example has only a single `IMesh` output defined, this name could be *null* - Ventuz would use the first and only IMesh property found. It is recommended to always specify the name to the `Create...` functions.
 
-An additional parameter of inner type `PS` is given. This type must be a `struct` and must implement `IMeshResourceParameter`. This struct is either used to identify the object and - if necessary - generate the resource. The identification is simply done by comparing the *ParameterSets* from existing resources with the one provided to the `Create...` call. The equality check is done by calling `object.Equals()`, so it may make sense to override implement the methods `Equals` and `GetHashcode` for such *ParameterSets* to improve performance as stuct compares in .Net are very slow in the default implementation (see e.g. https://devblogs.microsoft.com/premier-developer/performance-implications-of-default-struct-equality-in-c/).
+An additional parameter of inner type `PS` is given. This type must be a `struct` and must implement `IMeshResourceParameter`. This struct is either used to identify the object and - if necessary - generate the resource. The identification is simply done by comparing the *ParameterSets* of existing resources with the one provided to the `Create...` call. The equality check is done by calling `object.Equals()`, so it may make sense to override and implement the methods `Equals` and `GetHashcode` for such *ParameterSets* to improve performance as struct compares in .Net are very slow in the default implementation (see e.g. https://devblogs.microsoft.com/premier-developer/performance-implications-of-default-struct-equality-in-c/).
 
-You can also override the `ToString` method to give some useful information in the Ventuz Resource Statistics view.
+You can also override the `ToString` method to provide some useful information in the Ventuz Resource Statistics view.
 
-If the Ventuz Resource Manager cannot find an existing resource that equals the requested one, the implementation of `IMeshResourceParameter` is called to generate the resource (here the mesh).
+If the Ventuz Resource Manager cannot find a resource within the existing that equals the requested one, the implementation of `IMeshResourceParameter` is called to generate this resource (here the mesh).
 
 The current API for creating meshes is quite simple. Create an array of vertices (there are several types define) and an index buffer (16bit ushort or 32bit uint) and call `CreateTriangleList`. Other mesh types like TriangleFan are not supported yet. See [Roadmap](#roadmap) 
 
@@ -442,7 +444,7 @@ public class MySimpleRect : VxContentNode
 
 ##### Texture
 
-Ventuz Extensions also allows you to generate textures. The current API is still relatively simple, but already offers sufficient possibilities. Please also read the section [Meshes](#meshes) to get familiar with resource generation in general.
+Ventuz Extensions API also allows you to generate textures. The current API is still relatively simple, but already offers sufficient possibilities. Please also read the section [Meshes](#meshes) to get familiar with resource generation in general.
 
 This API is currently not suitable for generating high-performance textures (e.g. live video). However, procedural texture generators, file loaders or even custom rasterizers could be implemented.
 
@@ -530,7 +532,7 @@ This simple example layouts a text by using the `Code` typeface preset configure
 * a string with the `$` prefix to lookup a typeface preset configured in the *Ventuz Project*, or
 * an encoded typeface. The formatting of this string is basically the Family Name and Style of the font. However, probably the easiest way is to use a BlockText node in Ventuz and configure a typeface (*BlockText->Font->Edit...*) and copy the string from the `Font` property.
 
-The resulting `IText` object can currently be used as input and output property. It is also required to generate `ITextRenderObject` resource if you like to render the text - otherwise the normal `Text 2D` and `Text 3D` node can receive an `IText` and render it.
+The resulting `IText` object can currently be used as input and output property. It is also required to generate `ITextRenderObject` resources if you like to render the text on your own - otherwise the normal `Text 2D` and `Text 3D` node can receive an `IText` and render it.
 
 ```c#
 public class MyBlockText : VxContentNode
@@ -589,11 +591,11 @@ The current version of Vx does not provide an API to create your own materials. 
 
 ##### Custom Resources
 
-Another resource type that is only known in the Vx-context if the `Custom Resource' which can be used to interchange information from one Vx-Node to another and the resource management should be used to avoid multiple resources of the same content. 
+Another resource type that is only known in the Vx-Context if the `Custom Resource' which can be used to interchange information between Vx Nodes. The resource management should be used to avoid multiple resources with the same content. 
 
-A good example could by a native data connection to a proprietary server. One Vx Node represents this connection with its parameters (connection string) as a *custom resource*. Another Vx-Node knows the type of this *custom resource* and uses it to gather data from the connection (the same technique is used by the original Database nodes from Ventuz, also the Serial Text node - COM does the same).
+A good example could be a native data connection to a proprietary server. One Vx Node represents this connection with its parameters (connection string) as a *custom resource*. Another Vx Node knows the type of this *custom resource* and uses it to gather data from the connection (the same technique is used by the original Database nodes from Ventuz, also the Serial Text node - COM does the same).
 
-The example below defines two content nodes `MyConnectionCreator` which is responsible to create the connection and `MyConnectionUser` what is one user of this connection. The class 'MyConnectionResource' represents the actual resource object - the *connection* - and must implement `ICustomResource`. The *ParameterSet* must implement `ICustomResourceParameter<MyConnectionResource>`. That's it!
+The example below defines two content nodes: `MyConnectionCreator` which is responsible to create the connection and `MyConnectionUser` which is one user of this connection. The class 'MyConnectionResource' represents the actual resource object - the *connection* - and must implement `ICustomResource`. The *ParameterSet* must implement `ICustomResourceParameter<MyConnectionResource>`. That's it!
 
 If you are not aware of *ParameterSets* please read section [Meshes](#meshes)
 
@@ -652,9 +654,9 @@ The API for rendering is still relatively simple, but already quite powerful! Ma
 * [Render Text](#render-text) (`ITextRenderObject`)
 
 
-Currently only the Hierarchy Node (derived from `VxHierarchyNode`) can use the rendering phase. For this, one or more `Render...` functions must be defined. These follow the same naming conventions as `Validate...`, `Method...` and `Generate...`, but the name does not matter. The name is only used to order the calls by sorting them alphabetically.
+Only the Hierarchy Node (derived from `VxHierarchyNode`) can use the rendering phase. For this, one or more `Render...` functions must be defined. These follow the same naming conventions as `Validate...`, `Method...` and `Generate...`, but the name does not matter. The name is only used to order the calls by sorting them alphabetically.
 
-This Example renders one given `Geometry` two time with two different materials `Material1` and `Material2`.
+This Example renders one given `Geometry` two times with two different materials `Material1` and `Material2`.
 
 Please note that `Render...` functions can also have their Input Properties declared as parameters, so there is no need to store them in member fields of your node class.
 
@@ -687,13 +689,13 @@ public class MyRenderer : VxHierarchyNode
 
 The calls `PushMaterial` and `PopMaterial` allows you to set a material (received via input property of type `IMaterial`) to/from the material stack. Materials are always cascaded, so materials already on the stack are also applied!
 
-Any subsequent render will use the entirely pushed material stack.
+Any subsequent render call will use the entirely pushed material stack.
 
 If a material is left on stack (`PopMaterial` was not called), the next `Render...` function will inherit this material as well as other nodes connected to any of the outputs of a `VxHierarchyNode`.
 
 #### Render Mesh
 
-The `RenderMesh` API function can be used during the Render Phase of HierarchyNodes. It received the mesh to be rendered and an optional array of instances. If this array is omitted the mesh will be rendered once with defaults. A null array renders nothing. The `RenderMeshDetails` have several options how and how many times a mesh should be rendered. The length of the array simply decides the number of instances to be rendered.
+The `RenderMesh` API function can be used during the Render Phase of HierarchyNodes. It receives the mesh to be rendered and an optional array of instances. If this array is omitted the mesh will be rendered once with defaults. A null array renders nothing. The `RenderMeshDetails` have several options how and how many times a mesh should be rendered. The length of the array simply defines the number of instances to be rendered.
 
 * **AxisMode**
   * **Identity** `Axis` is not used, mesh will be rendered at current world transformation
@@ -719,11 +721,11 @@ void RenderText(ITextRenderObject textRenderObject, in Vx.Matrix44A? axis = null
 
 ### Design Phase 
 
-The Design Phase is actually *between* the rendered frames, before *Validation* and *Rendering*. In this phase, the scene graph (nodes and others) could be modified. This is what Ventuz Designer does. The current Design API is quite simple and currently only for nodes and their required GUI features, but it is planned to give full access to the scene tree, all nodes, internal and external Vx-nodes in later versions of Vx. See [Roadmap](#roadmap)
+The Design Phase is actually *between* the rendered frames, before *Validation* and *Rendering*. In this phase, the scene graph (nodes and others) could be modified. This is what Ventuz Designer does. The current Design API is quite simple and currently only for nodes and their required GUI features, but it is planned to give full access to the scene tree, all nodes, internal and external Vx nodes in later versions of Vx. See [Roadmap](#roadmap)
 
 #### Verbs 
 
-Every Vx-Node can implement `verbs`. A verb is a GUI-action, displayed as a button at the bottom of the Property and Layer Editor. If the user presses such a verb button the dedicated method in your Vx-code is called.
+Every Vx node can implement `verbs`. A verb is a GUI-action, displayed as a button at the bottom of the Property and Layer Editor. If the user clicks such a verb button the dedicated method in your Vx-code is called.
 
 The verb functions are declared as method of your node class, while the usual naming rules take place again; a method named `VerbDoSomething` defines a verb with the name `DoSomething`.
 
@@ -784,7 +786,7 @@ public interface IName
 
 #### Used Uris
 
-Vx Nodes may reference files represented by `Uri`. By implementing the interface `IUsedUris`, the node has the ability to report all used Uri reference to Ventuz if the scenes containing the node is exported as VPR (presentation), VZA (scene archive) or VPA (project archive)
+Vx Nodes may reference files represented by `Uri`. By implementing the interface `IUsedUris`, the node has the ability to report all used Uri reference to Ventuz if the scene containing the node is exported as VPR (presentation), VZA (scene archive) or VPA (project archive)
 
 **This interface is only called during export operations and does not have to be real-time capable.**
 
@@ -799,7 +801,7 @@ public interface IUsedUris
 
 Ventuz Extensions will be continuously developed to provide new possibilities and improvements. Here is an ___unsorted___ list of planned changes and ideas:
 
-* Deployment via NuGet Technology, Vx user interface to install/uninstall vx assemblies
+* Deployment via NuGet Technology, Vx user interface to install/uninstall Vx assemblies
 * Code Security and Digital Signatures for trusted code
 * Licensing for 3rd Party VX-Code
 * Use .net 6 for re- and unloading Vx-Code as well for faster and saver access to native memory
@@ -826,5 +828,5 @@ Ventuz Extensions will be continuously developed to provide new possibilities an
 * Data Portals (also as internal nodes) to send and receive data packets without binding
 * define and use property groups
 * access to more UI settings (like design color of nodes, annotations, positioning of content nodes, content families, ...)
-* notification to the vx-code if scene was modified by designer and/or code
+* notification to the Vx-code if scene was modified by designer and/or code
 
