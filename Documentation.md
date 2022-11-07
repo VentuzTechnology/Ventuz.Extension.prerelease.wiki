@@ -238,7 +238,7 @@ string,
 System.Uri
 
 // arrays
-bool[], int[], byte[], float[], double[], string[], Ventuz.Vx.Color4b[]
+bool[], int[], byte[], float[], double[], string[]
 
 // math arrays
 Ventuz.Vx.Matrix44[], Ventuz.Vx.Matrix44A[]
