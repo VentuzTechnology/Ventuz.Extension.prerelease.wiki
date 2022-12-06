@@ -111,7 +111,13 @@ void LogInfo(string message, bool popupInDesigner = false);
 void LogWarning(string message, Exception ex = null, bool popupInDesigner = false);
 void LogError(string message, Exception ex = null, bool popupInDesigner = false);
 ```
-
+Additionally there is a static `VxLog` class available for logging outside a VX instance:
+```c#
+void VxLog.Debug(string module, string message);
+void VxLog.Info(string module, string message, bool popupInDesigner = false);
+void VxLog.Warning(string module, string message, Exception ex = null, bool popupInDesigner = false);
+void VxLog.Error(string module, string message, Exception ex = null, bool popupInDesigner = false);
+```
 
 ### Constructor and IDisposable
 
@@ -241,7 +247,7 @@ System.Uri
 bool[], int[], byte[], float[], double[], string[]
 
 // math arrays
-Ventuz.Vx.Matrix44[], Ventuz.Vx.Matrix44A[]
+Ventuz.Vx.Matrix44[], Ventuz.Vx.Matrix44A[], Ventuz.Vx.Color4b[]
 
 // resources
 Ventuz.Extension.ITexture
