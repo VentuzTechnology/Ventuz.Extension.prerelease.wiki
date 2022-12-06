@@ -390,7 +390,7 @@ Each node has access to resource generation functions. In the current version of
 
 The following example validates a `Size` parameter and generates a simple rectangle geometry. It uses the function `CreateMesh` to validate the Output Property `Geo`. The name of the Output property is specified at the call to `CreateMesh` to let Ventuz know with property storage to use. Since this example has only a single `IMesh` output defined, this name could be *null* - Ventuz would use the first and only IMesh property found. It is recommended to always specify the name to the `Create...` functions.
 
-An additional parameter of inner type `PS` is given. This type must be a `struct` and must implement `IMeshResourceParameter`. This struct is either used to identify the object and - if necessary - generate the resource. The identification is simply done by comparing the *ParameterSets* of existing resources with the one provided to the `Create...` call. The equality check is done by calling `object.Equals()`, so it may make sense to override and implement the methods `Equals` and `GetHashcode` for such *ParameterSets* to improve performance as struct compares in .Net are very slow in the default implementation (see e.g. https://devblogs.microsoft.com/premier-developer/performance-implications-of-default-struct-equality-in-c/).
+An additional parameter of inner type `PS` is given. This type must be a `struct` and must implement `IMeshResourceParameter`. This struct is either used to identify the object and - if necessary - generate the resource. The identification is simply done by comparing the *ParameterSets* of existing resources with the one provided to the `Create...` call. The equality check is done by calling `object.Equals()`, so **it is necessary to override and implement the methods `Equals` and `GetHashcode`** for such *ParameterSets* to allow two structs with the same parameters to be treated as equal and to improve performance as struct compares in .Net are very slow in the default implementation (see e.g. https://devblogs.microsoft.com/premier-developer/performance-implications-of-default-struct-equality-in-c/).
 
 You can also override the `ToString` method to provide some useful information in the Ventuz Resource Statistics view.
 
@@ -444,6 +444,9 @@ public class MySimpleRect : VxContentNode
 
             return meshFactory.CreateTriangleList(v, i);
         }
+
+        public override int GetHashCode() => Size.GetHashCode();
+        public override bool Equals(object obj) => obj is PS ps && ps.Size == Size;
     }
 }
 ```
@@ -512,6 +515,11 @@ public class MyTextureGenerator : VxContentNode
                 }
             }
         }
+
+        public override int GetHashCode() { unchecked { return Text.GetHashCode() ^ Color.GetHashCode(); } }
+        public override bool Equals(object obj) => obj is PS ps
+            && ps.Text == Text
+            && ps.Color == Color;
     }
 
     public ITexture ValidateImage1(string Text1, COLOR Color1)
