@@ -1,6 +1,6 @@
 ## Abstract
 
-Ventuz Extensions is a new API that is available as of Ventuz version 6.12 - but still in **Alpha** state, so breaking changes are to be expected in newer releases.
+Ventuz Extensions 1.0 is a new API that is available as of Ventuz versions 6.12.07 and 7.01.00
 
 Ventuz Extensions (or VX for short) enables programmers to extend the functionality of Ventuz and thus solve tasks that are impossible or difficult to implement with the built-in capabilities.
 
@@ -30,8 +30,14 @@ Vx Assemblies will later use *NuGet* technology to install, manage, update and u
 
 In the current version, a Vx code must be present in a specific location to be detected by Ventuz. Currently this is the path:
 
+For ventuz 6
 ```
 C:\Users\<username>\Documents\Ventuz6\Vx
+```
+
+For ventuz 7
+```
+C:\Users\<username>\Documents\Ventuz7\Vx
 ```
 
 This path can be changed, however, by editing the file in the Ventuz installation directory
@@ -82,6 +88,119 @@ Vx.exe -dir vxfolder
 
 You will see an output on the screen that contains some analysis information, warnings and errors. Please do not rely to this output for now, as it will change in later releases.
 
+## API - The VX class
+
+The Vx-API is accessible via the static class `Ventuz.Extension.VX`. This class defines accessors to the certain available APIs. Please be aware that some of the APIs are only usable/accessible in the correct [Phases](#phases)
+
+* [General](#api-general) (all [phases](#phases))
+* [Log](#api-logging) (all [phases](#phases))
+* [IO](#api-io) (all [phases](#phases))
+* [Engine](#api-engine) (validation and rendering [phases](#phases))
+* [Node](#api-node) (validation [phase](#phases) only)
+* [Resources](#api-resources) (validation [phase](#phases) only)
+* [Renderer](#api-renderer) (render [phase](#phases) only)
+* [Scene](#api-scene) (all [phases](#phases))
+
+You cann access the APIs by simple use the VX class. Some base classes provide simple access to the APIs by inherited methods.
+
+*Why is the API living in the VX class?*
+
+Classes derived from VxNode for example should see their members in the Ventuz-world. Defining API members on these classes my cause in name clashes. API members and Ventuz members may have the same names. So we decided to *ban* the API names to another class and keep the local namespace clear member names defined for Vx-nodes and Vx-propertygroups.
+
+### API General
+
+This interface is for later use.
+
+### API Logging
+
+This API provides logging methods to send messages to the Ventuz Log. For exception you can set the according parameter. It may help to identify the actual problem (like *File Not Found*). The option parameter *popupInDesigner* shows an error popup window in *Ventuz Designer*. If you expect many errors (like every frame) keep this parameter set to *false*. Otherwise the user may have no chance to fix the error, because the GUI is popping up error windows continuously.
+```c#
+void Debug(object c, string message);
+void Info(object c, string message, bool popupInDesigner = false);
+void Warning(object c, string message, Exception ex = null, bool popupInDesigner = false);
+void Error(object c, string message, Exception ex = null, bool popupInDesigner = false);
+```
+The parameter ```object c``` can be either the emitting node or a string (name of the module). If a node is specified the use can double click on the log entry to navigate to this node (Ventuz Designer only) 
+
+Example:
+```c#
+try
+{
+    // ...
+}
+catch(Exception ex)
+{
+    VX.Log.Error(this, "This failed", ex, true)
+}
+```
+
+### API I/O
+
+The Input/Output API gives access to resources or files stored in the Ventuz project or on other locations. The resource msut be specified as Uri. 
+
+Ventuz can handle diffent Uri-schemas:
+* **```file:```** access to the local filesystem
+* **```ventuz:```** access to project related files. For example ```ventuz://Images/picture.jpg```
+* **```http:```** and **```https:```** http(s) request (read only - GET)
+* **```ftp:```** FTP read only. User and password are Url encoded
+* **```ram:```** read/write access to the Ventuz-RAM-disk
+* **```vmsasset:```** read access to the Ventuz Asset Management
+
+```c#
+// gets a read-stream for the given uri
+System.IO.Stream GetReadStream(Uri uri);
+// gets a write-stream for the given uri
+System.IO.Stream GetWriteStream(Uri uri);
+// returns true if file/data exists at the give uri
+bool Exists(Uri uri);
+```
+
+### API Engine
+
+```c#
+// return true if this Thread the the main thread (not running in background)
+bool IsMainThread { get; }
+// return the current cluster clock (frame number) (not in sync if IsMainThread return false)
+ulong ClusterClock { get; }
+// gets the time base required the convert the cluster clock value to seconds
+void GetTimeBase(out int numerator, out int denominator);
+```
+
+### API Node
+
+This API gives access to the nodes. Not all functions make sense for every node. See general description of how to develop Vx-node and how to access this API
+
+```c#
+// returns the index of the current pipe, NULL if unknown and a negative index if a node is currently not rendered in a pipe, but it may/will be or was used in this pipe (-1 corresponds to index 0. -2 to index 1 and so forth)
+int? PipeIndex { get; }
+// Vx-methods reads this value to determine the argument value sent along with the event. NULL if no argument was specified
+int? MethodArg { get; }
+
+// hierarchy nodes
+bool SetOutputOptions(int index, bool? blocked = null, float? alpha = null, in Vx.Matrix44A? axis = null, int? order = null);
+
+// layer
+bool SetChildOptions(int index, bool? blocked = null, float? opacity = null, int? order = null);
+
+// the specified method the scheduled to be invoked/called with an optional delay in frames
+void EnqueueCall(VxMethod method, int arg = 0, ushort delay = 0);
+
+// invalidates the node for this member (usually a property)
+void Invalidate(VxMember vxMember);
+```
+
+### API Resources
+
+The resource API gives access to the Ventuz resource management and should only be used as described in the certain sections about resources.
+
+### API Renderer
+
+Renderer gives access to certain function required to render content within a scene. Please read the corresponding sections for custom rendering.
+
+### API Scene
+
+This API allows to gather information from the scene, the nodes and more. Please read the corresponding sections in this manual.
+
 ## API: Custom Nodes
 
 Vx allows you to develop your own nodes. The type of node defines its functionality and possibilities. However, these nodes have some things in common. More about this later. These following node types are currently available:
@@ -92,7 +211,7 @@ Vx allows you to develop your own nodes. The type of node defines its functional
 | Hierarchy Node | `VxHierarchyNode` |
 | Layers         | `VxLayerNode`     |
 
-To define your own node, you just have to declare a `public class` that derives from the corresponding `base class`. This class **must not be abstract!** 
+To define your own node, you just have to declare a `public class` that derives from the corresponding `base class`. This class can be abstract but it won't be shown in the Toolbox unless a derived non-abstract class is available.
 
 Here an Example to declare a simple `Content Node`. This implementation defines a Content Node that does nothing, but it will appear in the Ventuz Toolbox with its class name `MyEmptyNode` under the `Vx` tab/category, because it doesn't define any [Metadata](#metadata-for-nodes) yet.
 
@@ -102,22 +221,26 @@ public class MyEmptyNode : VxContentNode
 }
 ```
 
-### Logging
+or
 
-All base classes provide logging methods to send messages to the Ventuz Log. For exception you can set the according parameter. It may help to identify the actual problem (like *File Not Found*). The option parameter *popupInDesigner* shows an error popup window in *Ventuz Designer*. If you expect many errors (like every frame) keep this parameter set to *false*. Otherwise the user may have no chance to fix the error, because the GUI is popping up error windows continuously.
 ```c#
-void LogDebug(string message);
-void LogInfo(string message, bool popupInDesigner = false);
-void LogWarning(string message, Exception ex = null, bool popupInDesigner = false);
-void LogError(string message, Exception ex = null, bool popupInDesigner = false);
+public abstract class MyBaseNode : VxContentNode
+{
+}
+
+public class MyNode1 : MyBaseNode
+{
+}
+
+public class MyNode2 : MyBaseNode
+{
+}
 ```
-Additionally there is a static `VxLog` class available for logging outside a VX instance:
-```c#
-void VxLog.Debug(string module, string message);
-void VxLog.Info(string module, string message, bool popupInDesigner = false);
-void VxLog.Warning(string module, string message, Exception ex = null, bool popupInDesigner = false);
-void VxLog.Error(string module, string message, Exception ex = null, bool popupInDesigner = false);
-```
+
+For inherited nodes please note the following:
+* base classes my define Validate... or Generate... methods that are inherited.
+* properties, methods or event defined at base classes are inherited
+* attributes are also inherited. Please avoid multiple appearances of the same attributes.
 
 ### Constructor and IDisposable
 
@@ -223,7 +346,7 @@ By convention, names with an underscore prefix are treated as *Intermediate* and
 * if there are no fields defined to store these values, you have to define them in the parameter scope of the Validation function. This prevents you from accessing them wrongly, because the compiler will help you here.
 *Intermediate properties* can be of any type - as well custom types, while visible properties must be handled by Ventuz, bindings and properties are therefore restricted to the following types:
 
-Sometimes it might be necessary to force a node validation from code (e.g. when a node method is triggered - see [Methods and Events](#methods-and-events)). This can be achieved by calling `Invalidate()` or one of its overrides.  
+Sometimes it might be necessary to force a node validation from code (e.g. when a node method is triggered - see [Methods and Events](#methods-and-events)). This can be achieved by calling `VX.Node.Invalidate(member)` or one of its overrides. To receive the instance to a member use `VX.Scene.GetProperty(this, "name")`. It is ok to save the result of this call per instance of your node. Do not use a return result for other instances of nodes!
 
 **Supported Ventuz Property Types**
 
@@ -255,7 +378,12 @@ Ventuz.Extension.IMesh
 Ventuz.Extension.IText
 Ventuz.Extension.IMaterial
 Ventuz.Extension.ICustomResource
+
+// property groups and lists
+VxPropertyGroup
+VxPropertyGroup[]
 ```
+
 #### Multiple Outputs
 
 What if my Validation function produces more than just a single value? There are several options to output multiple values:
@@ -313,17 +441,28 @@ In order to define event receiver methods just declare a function that follows t
 * return type is `void`
 * optionally add parameters to receive input, output or intermediate properties
 
-If the Method was called by an event that carried an argument, you can retrieve its value by reading the MethodArg property. It returns null, if no argument was attached.
+If the Method was called by an event that carried an argument, you can retrieve its value by reading the ```VX.Node.MethodArg``` property. It returns null, if no argument was attached.
 
 ```c#
-// define a method named 'Nudge' without argument
+// define a method named 'Nudge' 
 public void MethodNudge() 
 {
-    int arg = MethodArg.GetValueOrDefault(0);
+    int arg = VX.Node.MethodArg.GetValueOrDefault(0);
     // do something with int32 argument
 }
-
 ```
+
+You can also specify custom properties to Methods for easy access. If a method gets called the parameters are filled with the correct current values of this properties.
+
+```c#
+// define a method named 'Nudge2' 
+public void MethodNudge2(int Offset) 
+{
+    int arg = VX.Node.MethodArg.GetValueOrDefault(0);
+    // do something with int32 argument and the Offset property
+}
+```
+
 
 If you want to emit events, simply declare a field in your node of type `Ventuz.Extension.Event`. This field is completely managed by Ventuz and is never *null*. Use this field only to emit the event. The delegate `Event` has two optional parameters:
 * **int arg**: optional int32 argument to be attached to the event (default 0)
@@ -351,6 +490,144 @@ public class MyBang : VxContentNode
     }
 }
 ```
+#### Property Groups
+
+A Property Group (short PG) is an assembly of properties to define different functionality to a node. Property Groups makes a node polymorphic in order to change the amount and type of parameters. This make a node very flexible, because you don't have to define multiple different versions of the same node only if the parameter structure changed.
+
+
+Property Groups are usualy defined by a base type that the node knows and certain derived versions defining different strcuture of parameters and implementations. The base class is used to access the result of the different implementation. Ventuz used Property Groups massively for example in Material and Particle System, but also for Geometry Generators.
+
+Property Groups can be seen as *a node in a node* providing a single or multiple results or functionalities to a *consumer* (the node). Property groups can use Property Groups again (nesting) as well a node (or a Property Group) can use arrays (lists) of Property Groups (like the Material Stages of the Material node does)
+
+Property Groups are implemented like Vx-Nodes but they derive from `VxPropertyGroup`
+
+```c#
+// the base class
+[VxNumeric(0.0f, 100.0f, 0.1f, "A", "B", "C")]
+public abstract class PgSimpleBase : VxPropertyGroup, IIconTag
+{
+    float result;
+    public float Result => result; // the node accesses the result here
+
+    public abstract string IconTag { get; } // implementation of IIconTag
+
+    protected bool SetResult(float value) // called by derived classes to set the result
+    {
+        if ( value != result )
+        {
+            result = value;
+            return true;
+        }
+        return false;
+    }
+
+    // defines to properties all derivates have in common: x and y
+    // the result is the intermediate property "_C"
+    public float Validate_C(float x, float y) => x + y;
+}
+
+// first derivate "Add"
+[VxToolBox("Add", "PGCAT", "Add", "Description of the ADD PropertyGroup", sort: 2, breakAfter: true)]
+[VxIcon("NodeIcons.Data.Unreal")]
+public class PgSimpleADD : PgSimpleBase
+{
+    public override string IconTag => "ADD"; // implement IIconTag
+
+    // defines two more properties (A and B) and used the intermediate _C to set the result
+    public bool Validate(float A, float B, float _C) => SetResult(A + B + _C);
+}
+
+// first derivate "Sub"
+[VxToolBox("Substract", "PGCAT", "Sub", "Description of the SUB PropertyGroup", sort: 1)]
+[VxIcon("NodeIcons.Color.FlipbookControl")]
+public class PgSimpleSUB : PgSimpleBase, IStatus
+{
+    public override string IconTag => "SUB";  // implement IIconTag
+
+    public string StatusText => Result.ToString(); // this derivate implements IStatus
+
+    // defines two more properties (A and B) and used the intermediate _C to set the result
+    public bool Validate(float A, float B, float _C) => SetResult(A - B - _C);
+}
+
+// third derivate "Mul"
+[VxToolBox("Multiplicate", "PGCAT", "Mul", "Description of the MUL PropertyGroup", sort: 3)]
+[VxDefaultValue("None", "InnerSimple")]
+public class PgSimpleMUL : PgSimpleBase
+{
+    public override string IconTag => "MUL"; // implement IIconTag
+
+    // defines two more properties (A and B) and used the intermediate _C to set the result
+    public bool Validate(float A, float B, float _C, PgSimpleBase InnerSimple) => SetResult(A * B * _C);
+
+    // Presets
+    public static readonly VxPreset Preset12 = new VxPreset("1 * 2", "Preset 1 times 2")
+    {
+        { "A", 1.0f },
+        { "B", 2.0f },
+    };
+
+    public static readonly VxPreset Preset33 = new VxPreset("3 * 3", "Preset 3 times 3")
+    {
+        { "A", 3.0f },
+        { "B", 3.0f },
+    };
+}
+```
+
+A node can now use this Property Groups as single properties of as arrays of properties
+
+```c#
+[VxToolBox("VX Property Group", "VX-Test", "VX PG", "")]
+[VxDefaultValue("None", "Simple")] // Simple can be set to NULL if a string is specified as default value
+[VxLabel("Operation", "MySimpleList")]
+[VxCategory("PG", "Simple", "MySimpleList")]
+public class SimplePg : VxContentNode
+{
+    public float ValidateResult(PgSimpleBase Simple, PgSimpleBase[] MySimpleList) =>
+        // summarize all elements in the list
+        MySimpleList.Select(pg => pg.Result).Sum()
+        // and add result from Simple (can be NULL)
+        + Simple?.Result ?? 0.0f;
+}
+```
+
+For single Property Groups the default value is either a Type (e.g. ```typeof(PgSimpleMUL)```) or a ````string```. If a string is specified, the property value can be NULL and the string is displayed as its value.
+
+Lists (or arrays) of Property Groups can not contain a NULL value and they do not have a default value since the user must add items (instances) to the list.
+
+There are two interfaces to support the implementation of Property Groups for the user in Ventuz Designer.
+
+```IIconTag``` can be implemented to return a (short) string which is displayed only on Property Group lists as an additional hint for the user what this Property Group actualy does. This string is displayed as a little tag over the icon. 
+
+```c#
+public interface IIconTag
+{
+    string IconTag { get; }
+}
+```
+
+```IStatus``` can optionally return a string that is displayed for single Property Groups (no lists) to give information about current values or operation mode.
+
+```c#
+public interface IStatus
+{
+    string StatusText { get; }
+}
+```
+
+A Property Group can also define presets for the user. Presets are defined as static fields in the class of the Property Group they belog to. The ```VxPreset``` class defines a simple dictionary adressing properties and their preset values. Please make sure that the type of the value matches the actual type of the property!
+
+
+```c#
+public static readonly VxPreset Preset33 = new VxPreset("3 * 3", "Preset 3 times 3")
+{
+    { "A", 3.0f },
+    { "B", 3.0f },
+};
+```
+
+
 #### Hierarchy Node Validation
 
 Custom Vx Nodes, which are derived from VxHierarchyNode, have another API within the validation phase to influence the outputs of the node. With this method individual settings can be made at each output:
@@ -360,7 +637,7 @@ Custom Vx Nodes, which are derived from VxHierarchyNode, have another API within
 * Order (order in which the outputs are rendered)
 
 ```c#
-bool SetOutput(int index, bool? blocked = null, float? alpha = null, in Matrix44A? axis = null, int? order = null);
+bool VX.Node.SetOutputOptions(int index, bool? blocked = null, float? alpha = null, in Matrix44A? axis = null, int? order = null);
 ```
 
 #### Layer Validation
@@ -372,7 +649,7 @@ The Layer API provides a method to modify how the children are processed and ren
 * Order (order in which the child layers are rendered)
   
 ```c#
-bool SetChildOptions(int index, bool? blocked = null, float? opacity = null, int? order = null);
+bool VX.Node.SetChildOptions(int index, bool? blocked = null, float? opacity = null, int? order = null);
 ```
 
 #### Resources
@@ -388,7 +665,7 @@ Each node has access to resource generation functions. In the current version of
 
 ##### Meshes
 
-The following example validates a `Size` parameter and generates a simple rectangle geometry. It uses the function `CreateMesh` to validate the Output Property `Geo`. The name of the Output property is specified at the call to `CreateMesh` to let Ventuz know with property storage to use. Since this example has only a single `IMesh` output defined, this name could be *null* - Ventuz would use the first and only IMesh property found. It is recommended to always specify the name to the `Create...` functions.
+The following example validates a `Size` parameter and generates a simple rectangle geometry. It uses the function `VX.Resources.CreateMesh` to validate the Output Property `Geo`. The name of the Output property is specified at the call to `VX.Resources.CreateMesh` to let Ventuz know with property storage to use. Since this example has only a single `IMesh` output defined, this name could be *null* - Ventuz would use the first and only IMesh property found. It is recommended to always specify the name to the `Create...` functions.
 
 An additional parameter of inner type `PS` is given. This type must be a `struct` and must implement `IMeshResourceParameter`. This struct is either used to identify the object and - if necessary - generate the resource. The identification is simply done by comparing the *ParameterSets* of existing resources with the one provided to the `Create...` call. The equality check is done by calling `object.Equals()`, so **it is necessary to override and implement the methods `Equals` and `GetHashcode`** for such *ParameterSets* to allow two structs with the same parameters to be treated as equal and to improve performance as struct compares in .Net are very slow in the default implementation (see e.g. https://devblogs.microsoft.com/premier-developer/performance-implications-of-default-struct-equality-in-c/).
 
@@ -398,7 +675,7 @@ If the Ventuz Resource Manager cannot find a resource within the existing that e
 
 The current API for creating meshes is quite simple. Create an array of vertices (there are several types define) and an index buffer (16bit ushort or 32bit uint) and call `CreateTriangleList`. Other mesh types like TriangleFan are not supported yet. See [Roadmap](#roadmap) 
 
-Finally the call to `CreateMesh` will return an existing mesh that matches the *ParameterSet* or the newly created resource.
+Finally the call to `VX.Resources.CreateMesh` will return an existing mesh that matches the *ParameterSet* or the newly created resource.
 
 The resulting `IMesh` can now be returned as Output Property to be used by other nodes (for example the *Geometry Renderer* node) or it is used internally during the [Rendering Phase](#rendering-phase) of the same node. In this case the `IMesh` must be stored locally in a class field or the name must follow the naming rules for intermediate properties (rename `ValidateGeo` to `Validate_Geo` and return void).
 
@@ -406,7 +683,7 @@ The resulting `IMesh` can now be returned as Output Property to be used by other
 public class MySimpleRect : VxContentNode
 {
     public IMesh ValidateGeo(float Size)
-        => CreateMesh("Geo", new PS() { Size = Size });
+        => VX.Resources.CreateMesh("Geo", new PS() { Size = Size });
 
     public struct PS : IMeshResourceParameter
     {
@@ -457,7 +734,7 @@ Ventuz Extensions API also allows you to generate textures. The current API is s
 
 This API is currently not suitable for generating high-performance textures (e.g. live video). However, procedural texture generators, file loaders or even custom rasterizers could be implemented.
 
-The texture generation follows the same rules as described in [Meshes](#meshes), except that in this case the `ITextureResourceParameter` must be implemented. The actual API call is then `CreateTexture`.  
+The texture generation follows the same rules as described in [Meshes](#meshes), except that in this case the `ITextureResourceParameter` must be implemented. The actual API call is then `VX.Resources.CreateTexture`.  
 
 **Warning:** This API uses, among other things, direct pointers to native memory. Incorrect access to this memory can lead to *memory violations* and may crash the entire process. Careful handling is therefore advised!
 
@@ -552,18 +829,18 @@ The resulting `IText` object can currently be used as input and output property.
 public class MyBlockText : VxContentNode
 {
     public IText ValidateText(int Number)
-        => CreateText("Text", Number.ToString(), new TextLayoutOptions(), "$Code");
+        => VX.Resources.CreateText("Text", Number.ToString(), new TextLayoutOptions(), "$Code");
 }
 ```
 
-This example also uses the API `CreateTextRenderObject2D` which uses an `IText` object to generate a resource that can be rendered by Vx-Code. Currently it is not possible to create 3D resource for text rendering. See [Roadmap](#roadmap)
+This example also uses the API `VX.Resources.CreateTextRenderObject2D` which uses an `IText` object to generate a resource that can be rendered by Vx-Code. Currently it is not possible to create 3D resource for text rendering. See [Roadmap](#roadmap)
 
-The method `CreateTextRenderObject2D` has an optional `style` parameter. The following options are available:
+The method `VX.Resources.CreateTextRenderObject2D` has an optional `style` parameter. The following options are available:
 * *null*, for a default style
 * a string with the `$` prefix to lookup a style preset configured in the *Ventuz Project*, or
 * an encoded style. The formatting of this string is quite complex and should not be done by hand. However, probably the easiest way is to use a `2D Text` node in Ventuz and configure the style (*2D Text->Style->Edit...*) and copy the string from the `Style` property.
 
-See also [Rendering Phase](#rendering-phase) for information about the `RenderText` call.
+See also [Rendering Phase](#rendering-phase) for information about the `VX.Renderer.RenderText` call.
 
 ```c#
 public class MyTextRenderer : VxHierarchyNode
@@ -584,12 +861,12 @@ public class MyTextRenderer : VxHierarchyNode
     {
         for ( int i = 0; i < 10; i++ )
         {
-            RenderText(textRender1, Vx.Matrix44A.Translation(-5, i, 0));
+            VX.Renderer.RenderText(textRender1, Vx.Matrix44A.Translation(-5, i, 0));
         }
 
         for ( int i = 0; i < 10; i++ )
         {
-            RenderText(textRender2, Vx.Matrix44A.Translation(0, i, 0));
+            VX.Renderer.RenderText(textRender2, Vx.Matrix44A.Translation(0, i, 0));
         }
     }
 }
@@ -681,9 +958,9 @@ public class MyRenderer : VxHierarchyNode
     {
         if ( Geometry != null )
         {
-            PushMaterial(Material1);
-            RenderMesh(Geometry);
-            PopMaterial();
+            VX.Renderer.PushMaterial(Material1);
+            VX.Renderer.RenderMesh(Geometry);
+            VX.Renderer.PopMaterial();
         }
     }
 
@@ -691,9 +968,9 @@ public class MyRenderer : VxHierarchyNode
     {
         if ( Geometry != null )
         {
-            PushMaterial(Material2);
-            RenderMesh(Geometry);
-            PopMaterial();
+            VX.Renderer.PushMaterial(Material2);
+            VX.Renderer.RenderMesh(Geometry);
+            VX.Renderer.PopMaterial();
         }
     }
 }
@@ -701,15 +978,15 @@ public class MyRenderer : VxHierarchyNode
 
 #### Push and Pop Materials
 
-The calls `PushMaterial` and `PopMaterial` allows you to set a material (received via input property of type `IMaterial`) to/from the material stack. Materials are always cascaded, so materials already on the stack are also applied!
+The calls `VX.Renderer.PushMaterial` and `VX.Renderer.PopMaterial` allows you to set a material (received via input property of type `IMaterial`) to/from the material stack. Materials are always cascaded, so materials already on the stack are also applied!
 
 Any subsequent render call will use the entirely pushed material stack.
 
-If a material is left on stack (`PopMaterial` was not called), the next `Render...` function will inherit this material as well as other nodes connected to any of the outputs of a `VxHierarchyNode`.
+If a material is left on stack (`VX.Renderer.PopMaterial` was not called), the next `Render...` function will inherit this material as well as other nodes connected to any of the outputs of a `VxHierarchyNode`.
 
 #### Render Mesh
 
-The `RenderMesh` API function can be used during the Render Phase of HierarchyNodes. It receives the mesh to be rendered and an optional array of instances. If this array is omitted the mesh will be rendered once with defaults. A null array renders nothing. The `RenderMeshDetails` have several options how and how many times a mesh should be rendered. The length of the array simply defines the number of instances to be rendered.
+The `VX.Renderer.RenderMesh` API function can be used during the Render Phase of HierarchyNodes. It receives the mesh to be rendered and an optional array of instances. If this array is omitted the mesh will be rendered once with defaults. A null array renders nothing. The `RenderMeshDetails` have several options how and how many times a mesh should be rendered. The length of the array simply defines the number of instances to be rendered.
 
 * **AxisMode**
   * **Identity** `Axis` is not used, mesh will be rendered at current world transformation
@@ -815,6 +1092,12 @@ public interface IUsedUris
 
 Ventuz Extensions will be continuously developed to provide new possibilities and improvements. Here is an ___unsorted___ list of planned changes and ideas:
 
+Implemented in 1.0.0:
+* `Method...` function should also be able to receive properties from backing store
+* define and use property groups / lists
+* custom Vx nodes can inherit from each other
+
+Future releases:
 * Deployment via NuGet Technology, Vx user interface to install/uninstall Vx assemblies
 * Code Security and Digital Signatures for trusted code
 * Licensing for 3rd Party VX-Code
@@ -822,10 +1105,9 @@ Ventuz Extensions will be continuously developed to provide new possibilities an
 * Use of .net 6 `Span<T>` class to access native memory
 * API: Vx...Container types (Content, Hierarchy and Layer)
 * Generate custom Material resources
-* more mesh types: TriangleFan, TriangleList, PointList, LineList, QuadList, LineListAdjacency
+* more mesh types: TriangleFan, TriangleList, PointList, LineList, QuadList, LineListAdjacency (waiting for .net 6+)
 * ref parameters for intermediate properties (in/out to use the backing store)
 * `CreateTextRenderObject3D` to create 3D text resources to be rendered
-* `Method...` function should also be able to receive properties from backing store
 * localization of metadata
 * give more access to file IO via UriManager plus some Uri helper function to deal with Ventuz Uris
 * control Animations in validation phase
@@ -840,7 +1122,6 @@ Ventuz Extensions will be continuously developed to provide new possibilities an
 * custom IPP shader (layer) effects
 * API to "custom model" (dynamic properties created by user)
 * Data Portals (also as internal nodes) to send and receive data packets without binding
-* define and use property groups
 * access to more UI settings (like design color of nodes, annotations, positioning of content nodes, content families, ...)
 * notification to the Vx-code if scene was modified by designer and/or code
 

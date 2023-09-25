@@ -6,7 +6,7 @@
 Ventuz Extension API Doc
 ====================
 
-*   version: 0.9
-*   date: 05.10.2022
+*   version: 1.0
+*   date: 25 sep 2023
 *   company: Ventuz Technology AG
 

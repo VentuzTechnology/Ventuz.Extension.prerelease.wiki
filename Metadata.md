@@ -14,9 +14,10 @@ Attributes for members are mostly defined at class definition, because Vx-member
 
 [VxToolBox("String Splitter VX", "Glare", "Split", "This node splits a text string into text fragments which can be accessed by their index.", false)]
 [VxIcon("NodeIcons.Logic.Expressions")]
-[VxCategory(0, "Text", false, "Input", "Current", "RemoveEmptyItems")]
-[VxCategory(1, "Separator", false, "Custom", "Lines", "Tabs")]
-[VxCategory(2, "Output", false, "Items", "Count", "IsNullOrWhitespace", "Item")]
+[VxCategories("Text", "Separator", "Output")]
+[VxCategory("Text", "Input", "Current", "RemoveEmptyItems")]
+[VxCategory("Separator", "Custom", "Lines", "Tabs")]
+[VxCategory("Output", "Items", "Count", "IsNullOrWhitespace", "Item")]
 [VxDefaultValue("", "Input", "Custom")]
 [VxDefaultValue(0, "Current")]
 [VxDefaultValue(false, "RemoveEmptyItems", "Tabs")]
@@ -94,9 +95,12 @@ Assign one or more `VxHelpUrlAttribute` to a vx-node class to specify help conte
 
 ## Members Category
 `VxCategoryAttribute` defines the category (or group) of members. The Property Editor displays a folder for all members in the same Category. If this attribute is omitted the default category `Misc` is used.
-* **Members** the name(s) of the member(s) this attribute belongs to
 * **Category** the display name of the category
-* **DefaultCollapsed** indicates if this category is collapsed or expanded by default.
+* **Members** the name(s) of the member(s) this attribute belongs to
+
+## Categories
+`VxCategoriesAttribute` defines the order of all categories used in a node. If a category name has a leading "+" the category will be displayed collapsed by default.
+* **Categories** list of ordered categories (leading "+" for *collapsed*, e.g. ```VxCategories("Position", "+Rotation", "+Scaling")```)
 
 ## Members Tab
 'VxTabAttribute' is used to group properties under a Tab within the property editor.
