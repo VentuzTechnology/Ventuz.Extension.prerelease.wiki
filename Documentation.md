@@ -213,7 +213,7 @@ Vx allows you to develop your own nodes. The type of node defines its functional
 
 To define your own node, you just have to declare a `public class` that derives from the corresponding `base class`. This class can be abstract but it won't be shown in the Toolbox unless a derived non-abstract class is available.
 
-Here an Example to declare a simple `Content Node`. This implementation defines a Content Node that does nothing, but it will appear in the Ventuz Toolbox with its class name `MyEmptyNode` under the `Vx` tab/category, because it doesn't define any [Metadata](#metadata) yet.
+Here an Example to declare a simple `Content Node`. This implementation defines a Content Node that does nothing, but it will appear in the Ventuz Toolbox with its class name `MyEmptyNode` under the `Vx` tab/category, because it doesn't define any [Metadata](Metadata#metadata) yet.
 
 ```c#
 public class MyEmptyNode : VxContentNode
@@ -1037,7 +1037,7 @@ public VerbState VerbDoSomething(bool probe)
 
 #### Icon Index
 
-Every Vx Node can define one or more icons to be displayed in Ventuz Designer (see [Metadata](#metadata)), if the node implements the interface `IIconIndex` to tell Ventuz which icon index to use.
+Every Vx Node can define one or more icons to be displayed in Ventuz Designer (see [Metadata](Metadata#metadata)), if the node implements the interface `IIconIndex` to tell Ventuz which icon index to use.
 
 ***Please note that this interface is called every time the GUI is drawn! So keep the implementation as fast as possible!***
 
