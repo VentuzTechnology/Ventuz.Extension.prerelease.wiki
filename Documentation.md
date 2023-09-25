@@ -1,6 +1,6 @@
 ## Abstract
 
-Ventuz Extensions 1.0 is a new API that is available as of Ventuz versions 6.12.07 and 7.01.00
+Ventuz Extensions 1.0 is a new API that is available as of Ventuz versions 6.12.07, 7.0.4 and 7.01.00
 
 Ventuz Extensions (or VX for short) enables programmers to extend the functionality of Ventuz and thus solve tasks that are impossible or difficult to implement with the built-in capabilities.
 
@@ -101,11 +101,11 @@ The Vx-API is accessible via the static class `Ventuz.Extension.VX`. This class 
 * [Renderer](#api-renderer) (render [phase](#phases) only)
 * [Scene](#api-scene) (all [phases](#phases))
 
-You cann access the APIs by simple use the VX class. Some base classes provide simple access to the APIs by inherited methods.
+You can access the APIs by simply using the VX class. Some base classes provide simple access to the APIs by inherited methods.
 
 *Why is the API living in the VX class?*
 
-Classes derived from VxNode for example should see their members in the Ventuz-world. Defining API members on these classes my cause in name clashes. API members and Ventuz members may have the same names. So we decided to *ban* the API names to another class and keep the local namespace clear member names defined for Vx-nodes and Vx-propertygroups.
+Classes derived from VxNode for example should see their members in the Ventuz-world. Defining API members on these classes my cause name clashes. API members and Ventuz members may have the same names. So we decided to *ban* the API names to another class and keep the local namespace clear member names defined for Vx-nodes and Vx-propertygroups.
 
 ### API General
 
@@ -136,7 +136,7 @@ catch(Exception ex)
 
 ### API I/O
 
-The Input/Output API gives access to resources or files stored in the Ventuz project or on other locations. The resource msut be specified as Uri. 
+The Input/Output API gives access to resources or files stored in the Ventuz project or on other locations. The resource must be specified as Uri. 
 
 Ventuz can handle diffent Uri-schemas:
 * **```file:```** access to the local filesystem
@@ -158,17 +158,17 @@ bool Exists(Uri uri);
 ### API Engine
 
 ```c#
-// return true if this Thread the the main thread (not running in background)
+// return true if this Thread is the main thread (not running in background)
 bool IsMainThread { get; }
 // return the current cluster clock (frame number) (not in sync if IsMainThread return false)
 ulong ClusterClock { get; }
-// gets the time base required the convert the cluster clock value to seconds
+// gets the time base required to convert the cluster clock value to seconds
 void GetTimeBase(out int numerator, out int denominator);
 ```
 
 ### API Node
 
-This API gives access to the nodes. Not all functions make sense for every node. See general description of how to develop Vx-node and how to access this API
+This API gives access to the nodes. Not all functions make sense for every node. See general description of how to develop Vx-nodes and how to access this API.
 
 ```c#
 // returns the index of the current pipe, NULL if unknown and a negative index if a node is currently not rendered in a pipe, but it may/will be or was used in this pipe (-1 corresponds to index 0. -2 to index 1 and so forth)
@@ -182,7 +182,7 @@ bool SetOutputOptions(int index, bool? blocked = null, float? alpha = null, in V
 // layer
 bool SetChildOptions(int index, bool? blocked = null, float? opacity = null, int? order = null);
 
-// the specified method the scheduled to be invoked/called with an optional delay in frames
+// the specified method is scheduled to be invoked/called with an optional delay in frames
 void EnqueueCall(VxMethod method, int arg = 0, ushort delay = 0);
 
 // invalidates the node for this member (usually a property)
@@ -191,11 +191,11 @@ void Invalidate(VxMember vxMember);
 
 ### API Resources
 
-The resource API gives access to the Ventuz resource management and should only be used as described in the certain sections about resources.
+The resource API gives access to the Ventuz resource management and should only be used as described in the according sections about resources.
 
 ### API Renderer
 
-Renderer gives access to certain function required to render content within a scene. Please read the corresponding sections for custom rendering.
+Renderer gives access to certain functions required to render content within a scene. Please read the corresponding sections for custom rendering.
 
 ### API Scene
 
@@ -213,7 +213,7 @@ Vx allows you to develop your own nodes. The type of node defines its functional
 
 To define your own node, you just have to declare a `public class` that derives from the corresponding `base class`. This class can be abstract but it won't be shown in the Toolbox unless a derived non-abstract class is available.
 
-Here an Example to declare a simple `Content Node`. This implementation defines a Content Node that does nothing, but it will appear in the Ventuz Toolbox with its class name `MyEmptyNode` under the `Vx` tab/category, because it doesn't define any [Metadata](#metadata-for-nodes) yet.
+Here an Example to declare a simple `Content Node`. This implementation defines a Content Node that does nothing, but it will appear in the Ventuz Toolbox with its class name `MyEmptyNode` under the `Vx` tab/category, because it doesn't define any [Metadata](#metadata) yet.
 
 ```c#
 public class MyEmptyNode : VxContentNode
@@ -492,12 +492,11 @@ public class MyBang : VxContentNode
 ```
 #### Property Groups
 
-A Property Group (short PG) is an assembly of properties to define different functionality to a node. Property Groups makes a node polymorphic in order to change the amount and type of parameters. This make a node very flexible, because you don't have to define multiple different versions of the same node only if the parameter structure changed.
+A Property Group (short PG) is an assembly of properties to define different functionality to a node. Property Groups make a node polymorphic in order to change the amount and type of parameters. This makes a node very flexible, because you do not have to define multiple different versions of the same node only because the parameter structure changed.
 
+Property Groups are usualy defined by a base type that the node knows and certain derived versions defining different strcuture of parameters and implementations. The base class is used to access the result of the different implementation. Ventuz uses Property Groups massively for example in Material and Particle System, but also for Geometry Generators.
 
-Property Groups are usualy defined by a base type that the node knows and certain derived versions defining different strcuture of parameters and implementations. The base class is used to access the result of the different implementation. Ventuz used Property Groups massively for example in Material and Particle System, but also for Geometry Generators.
-
-Property Groups can be seen as *a node in a node* providing a single or multiple results or functionalities to a *consumer* (the node). Property groups can use Property Groups again (nesting) as well a node (or a Property Group) can use arrays (lists) of Property Groups (like the Material Stages of the Material node does)
+Property Groups can be seen as *a node in a node* providing a single or multiple results or functionalities to a *consumer* (the node). Property Groups can use Property Groups again (nesting) as well as a node (or a Property Group) can use arrays (lists) of Property Groups (like the Material Stages of the Material node does).
 
 Property Groups are implemented like Vx-Nodes but they derive from `VxPropertyGroup`
 
@@ -537,7 +536,7 @@ public class PgSimpleADD : PgSimpleBase
     public bool Validate(float A, float B, float _C) => SetResult(A + B + _C);
 }
 
-// first derivate "Sub"
+// second derivate "Sub"
 [VxToolBox("Substract", "PGCAT", "Sub", "Description of the SUB PropertyGroup", sort: 1)]
 [VxIcon("NodeIcons.Color.FlipbookControl")]
 public class PgSimpleSUB : PgSimpleBase, IStatus
@@ -557,7 +556,7 @@ public class PgSimpleMUL : PgSimpleBase
 {
     public override string IconTag => "MUL"; // implement IIconTag
 
-    // defines two more properties (A and B) and used the intermediate _C to set the result
+    // defines two more properties (A and B) and uses the intermediate _C to set the result
     public bool Validate(float A, float B, float _C, PgSimpleBase InnerSimple) => SetResult(A * B * _C);
 
     // Presets
@@ -575,7 +574,7 @@ public class PgSimpleMUL : PgSimpleBase
 }
 ```
 
-A node can now use this Property Groups as single properties of as arrays of properties
+A node can now use this Property Groups as single property or as arrays of properties
 
 ```c#
 [VxToolBox("VX Property Group", "VX-Test", "VX PG", "")]
@@ -598,7 +597,7 @@ Lists (or arrays) of Property Groups can not contain a NULL value and they do no
 
 There are two interfaces to support the implementation of Property Groups for the user in Ventuz Designer.
 
-```IIconTag``` can be implemented to return a (short) string which is displayed only on Property Group lists as an additional hint for the user what this Property Group actualy does. This string is displayed as a little tag over the icon. 
+```IIconTag``` can be implemented to return a (short) string which is displayed only on Property Group lists as an additional hint for the user about what this Property Group actualy does. This string is displayed as a little tag over the icon. 
 
 ```c#
 public interface IIconTag
@@ -616,7 +615,7 @@ public interface IStatus
 }
 ```
 
-A Property Group can also define presets for the user. Presets are defined as static fields in the class of the Property Group they belog to. The ```VxPreset``` class defines a simple dictionary adressing properties and their preset values. Please make sure that the type of the value matches the actual type of the property!
+A Property Group can also define presets for the user. Presets are defined as static fields in the class of the Property Group they belog to. The ```VxPreset``` class defines a simple dictionary addressing properties and their preset values. Please make sure that the type of the value matches the actual type of the property!
 
 
 ```c#
@@ -1094,7 +1093,7 @@ Ventuz Extensions will be continuously developed to provide new possibilities an
 
 Implemented in 1.0.0:
 * `Method...` function should also be able to receive properties from backing store
-* define and use property groups / lists
+* define and use Property Groups / lists
 * custom Vx nodes can inherit from each other
 
 Future releases:
